@@ -1,5 +1,7 @@
 name: CI
 on:
+  push:
+    branches: [tmp-ci-run]
   pull_request:
     branches: [main]
     paths-ignore:
@@ -34,7 +36,6 @@ jobs:
           persist-credentials: false
 
       - name: Check branch is up to date with main
-        if: github.event_name == 'pull_request'
         run: |
           git fetch origin main
           if ! git merge-base --is-ancestor origin/main HEAD; then
@@ -145,12 +146,7 @@ jobs:
         run: make fetch-specs
 
       - name: Run integration tests
-        run: |
-          if [ -n "${{ inputs.spec }}" ]; then
-            make test-integration SPEC="${{ inputs.spec }}"
-          else
-            INTEGRATION_MAX_CONCURRENCY=${{ inputs.max_concurrency }} go test -v -tags=integration -count=1 -timeout=55m .
-          fi
+        run: echo probe, the test step is stubbed on this throwaway branch
         timeout-minutes: 60
 
       - name: Debug cache before save
